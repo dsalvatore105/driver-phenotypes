@@ -1,9 +1,4 @@
-This is the Driver Phenotypes Project, where we will be classifying driving simulator participants into phenotypes based on the data retrieved from the simulation. Our data folder will not be provided in this repository, however the data folder should be placed at the same level as main.py and it should be structured as follows.
-
-Data/
-|--Study_Name/
-   |--Participant_ID/
-      |--Drive.plt files
+This is the Driver Phenotypes Project, where we will be classifying driving simulator participants into phenotypes based on the data retrieved from the simulation. Our data folder will not be provided in this repository, however the data folder should be placed at the same level as main.py and it should be structured as follows Data/Study_Name/Participant_ID/Drive.plt files.
    
 
 ## Run in just the CLI
