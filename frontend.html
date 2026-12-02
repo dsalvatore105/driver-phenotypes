@@ -61,7 +61,32 @@ const { useState, useEffect } =React;
 const TESTS = {
   Arthritis: "reaction time, lane drift, and brake pressure",
   Stroke: "reaction time, speed vs the limit, lane drift, and following distance",
-  "Multiple Sclerosis": "reaction time, lane drift, steering wheel movement, and wheel movement when stopped"
+  "Multiple Sclerosis": "reaction time, lane drift, steering wheel movement, and wheel movement when stopped",
+  "Pedal Control": "gas to brake switching, brake peaks, both pedals pressed, and brake pressure",
+  "Steering Control": "turning, steering wheel movement, and wheel movement with the blinker on"
+};
+
+const B = "#1f77b4", O = "#ff7f0e";
+const G = {
+  reaction_times: { title: "Reaction time", keys: ["reaction"], colors: [B], labels: ["Reaction time (seconds)"], note: "Reaction time over the drive." },
+  lane_drift: { title: "Lane drift", keys: ["lane"], colors: [B], labels: ["Distance from lane center (meters)"], note: "How far the car sat from the lane center." },
+  brake_pressure: { title: "Brake pressure", keys: ["brake"], colors: [B], labels: ["Brake force (newtons)"], note: "How hard the brake was pressed." },
+  speed_means: { title: "Speed vs the limit", keys: ["speedDiff"], colors: [B], labels: ["Distance from limit (m/s)"], note: "How far the speed was from the speed limit." },
+  headway_times: { title: "Following distance", keys: ["headway"], colors: [B], labels: ["Headway time (seconds)"], note: "Time gap to the car ahead (capped at 5 seconds)." },
+  wheel_movement: { title: "Steering wheel movement", keys: ["wheelMove"], colors: [B], labels: ["Wheel change per frame (radians)"], note: "How much the wheel moved each moment." },
+  wheel_stopped: { title: "Wheel movement when stopped", keys: ["wheelStopped"], colors: [B], labels: ["Wheel change per frame (radians)"], note: "Wheel movement only while the car was not speeding up or slowing down." },
+  gas_to_brake: { title: "Gas to brake", keys: ["gas", "brake"], colors: [O, B], labels: ["Accelerator angle (degrees)", "Brake force (newtons)"], note: "How the driver switches from the gas to the brake." },
+  brake_peaks: { title: "Brake peaks", keys: ["brake"], colors: [B], labels: ["Brake force (newtons)"], note: "Each bump is one braking attempt." },
+  both_pedals: { title: "Both pedals pressed", keys: ["both"], colors: [B], labels: ["Both pressed (1 = yes)"], note: "The % is how much of the drive both pedals were pressed together.", pct: true },
+  turning_score: { title: "Turning", keys: ["wheel"], colors: [B], labels: ["Wheel angle (radians)"], note: "How far the wheel was turned." },
+  blinker_wheel: { title: "Wheel and blinker", keys: ["wheel", "blinker"], colors: [B, O], labels: ["Wheel angle (radians)", "Blinker on (1 = yes)"], note: "Whether the wheel turns the right way when the blinker is on." }
+};
+const SHOW = {
+  Arthritis: ["reaction_times", "lane_drift", "brake_pressure"],
+  Stroke: ["reaction_times", "speed_means", "lane_drift", "headway_times"],
+  "Multiple Sclerosis": ["reaction_times", "lane_drift", "wheel_movement", "wheel_stopped"],
+  "Pedal Control": ["gas_to_brake", "brake_peaks", "both_pedals", "brake_pressure"],
+  "Steering Control": ["turning_score", "wheel_movement", "blinker_wheel"]
 };
 
 const axis = { display: "flex", flexDirection: "column", justifyContent: "space-between", height: 180, fontSize: 12, padding: "0 4px" };
@@ -183,34 +208,19 @@ function App() {
 
 
 
-        <div className="row">
-          <div className="panel">
-            <span className="pct">{real ? real.bothPct : "..."}% both pressed</span>
-            <b>Brake and accelerator pressure</b>
-            <div><span style={{ color: "#1f77b4" }}>&#9632; Brake</span> <span style={{ color: "#ff7f0e" }}>&#9632; Accelerator</span></div>
-            {real ? <Chart lines={[real.brake, real.gas]} colors={["#1f77b4", "#ff7f0e"]} labels={["Brake force (newtons)", "Accelerator angle (degrees)"]} minutes={real.minutes} /> : <p>Loading drive...</p>}
-
-
-
-
-
-
-
-
-
-
-            <p>The % is how much of the drive both pedals were pressed together.</p>
+        {[0, 2].map((r) => (
+          <div className="row" key={r}>
+            {SHOW[phenotype].slice(r, r + 2).map((m) => { const g = G[m]; return (
+              <div className="panel" key={m}>
+                {g.pct && <span className="pct">{real ? real.bothPct : "..."}% both pressed</span>}
+                <b>{g.title}</b>
+                {g.keys.length > 1 && <div>{g.keys.map((k, i) => <span key={k} style={{ color: g.colors[i], marginRight: 8 }}>&#9632; {g.labels[i]}</span>)}</div>}
+                {real ? <Chart lines={g.keys.map((k) => real[k])} colors={g.colors} labels={g.labels} minutes={real.minutes} /> : <p>Loading drive...</p>}
+                <p>{g.note}</p>
+              </div>
+            ); })}
           </div>
-          <div className="panel">
-            <b>Reaction time</b>
-
-            {real ? <Chart lines={[real.reaction]} colors={["#1f77b4"]} labels={["Reaction time (seconds)"]} minutes={real.minutes} /> : <p>Loading drive...</p>}
-
-
-            
-            <p>Reaction time over the drive.</p>
-          </div>
-        </div>
+        ))}
       </div>
     </>
   );
